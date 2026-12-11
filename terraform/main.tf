@@ -38,6 +38,24 @@ variable "environments" {
   }
 }
 
+# connecting to the network module, which is in a subdirectory. The module has its own variables.tf and outputs.tf.
+module "network" {
+  for_each = var.environments # for each enviornment variable we set earlier above, we will build a network. 
+  source   = "./modules/network"
+  name     = each.key
+  cidr     = each.value
+  # enable_nat is left at its default (false)
+}
+
+output "vpc_ids" {
+  description = "The IDs of the VPCs in each environment"
+  value       = { for environment, network in module.network : environment => network.vpc_id }
+}
+
+
+
+
+
 # TODO (Part 2): call the module once per environment with for_each over var.environments.
 #   source = "./modules/network", name = each.key, cidr = each.value
 #   Leave enable_nat at its default.
